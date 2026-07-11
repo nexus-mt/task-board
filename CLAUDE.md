@@ -6,8 +6,42 @@
 
 **task-board** — タスク管理ボードアプリケーション。
 
-> 現時点でリポジトリは空です。技術スタックやディレクトリ構成が確定したら、
-> このセクションを更新してください（言語 / フレームワーク / 主要ディレクトリなど）。
+タスクの追加・完了/未完了の切り替え・削除ができ、内容は localStorage に保存されるため
+リロードしても消えません。完了済みタスクはグレー表示になります。
+
+## デプロイ先
+
+本番環境は GitHub Pages で公開しています。
+
+- **公開URL**: https://nexus-mt.github.io/task-board/
+- `main` ブランチへ push すると、GitHub Actions（`.github/workflows/deploy.yml`）が
+  自動でビルドしてデプロイします。手動操作は不要です。
+- デプロイ状況: https://github.com/nexus-mt/task-board/actions
+
+## 技術スタック
+
+- **言語**: JavaScript（JSX）
+- **UI ライブラリ**: React 18（関数コンポーネント + Hooks）
+- **ビルドツール**: Vite 5（`@vitejs/plugin-react`）
+- **状態管理**: React の `useState` / `useEffect`（外部ライブラリは未使用）
+- **永続化**: ブラウザの localStorage（キー: `task-board.tasks`）
+- **スタイル**: プレーンな CSS（`App.css` / `index.css`）
+- **ホスティング**: GitHub Pages + GitHub Actions
+
+### ディレクトリ構成
+
+```
+task-board/
+├─ index.html            # エントリHTML
+├─ vite.config.js        # Vite設定（base は本番のみ '/task-board/'）
+├─ src/
+│  ├─ main.jsx           # Reactのマウント処理
+│  ├─ App.jsx            # メインコンポーネント（タスクの状態とロジック）
+│  ├─ App.css            # App用スタイル
+│  └─ index.css          # 全体のベーススタイル
+└─ .github/workflows/
+   └─ deploy.yml         # GitHub Pages自動デプロイ
+```
 
 ## Git 運用ルール
 
@@ -53,15 +87,29 @@ git push -u origin main
 
 ## 開発コマンド
 
-> 技術スタック確定後に、よく使うコマンドをここに追記してください。
-
 ```bash
-# 例:
-# npm install      # 依存関係のインストール
-# npm run dev      # 開発サーバー起動
-# npm test         # テスト実行
-# npm run build    # 本番ビルド
+npm install      # 依存関係のインストール
+npm run dev      # 開発サーバー起動（http://localhost:5173/）
+npm run build    # 本番ビルド（dist/ に出力）
+npm run preview  # ビルド結果をローカルで確認
 ```
+
+> テストは未導入。追加した場合はここに `npm test` を追記してください。
+
+## コンポーネント / 命名規約
+
+現在のコードで採用している命名ルールに合わせてください。
+
+- **コンポーネント**: パスカルケース（`App`）。1ファイル1コンポーネントを基本とし、
+  ファイル名もコンポーネント名に合わせる（`App.jsx`）。
+- **コンポーネントのCSS**: 同名の `.css` を隣に置く（`App.jsx` ↔ `App.css`）。
+- **関数・変数**: キャメルケース（`addTask`, `toggleTask`, `deleteTask`, `remaining`）。
+  イベントハンドラは「動詞 + 対象」で命名する（`addTask` / `deleteTask` など）。
+- **定数**: モジュールスコープの固定値はアッパースネークケース（`STORAGE_KEY`）。
+- **CSS クラス名**: ケバブケース（`task-form`, `task-input`, `task-item`）。
+  状態を表すクラスは形容詞1語（`done`）で、`.task-item.done` のように組み合わせる。
+- **state**: `useState` は `[値, set値]` の形（`[tasks, setTasks]`, `[input, setInput]`）。
+- **JSX**: リスト描画時は安定した `key`（タスクの `id`）を必ず指定する。
 
 ## コーディング方針
 
